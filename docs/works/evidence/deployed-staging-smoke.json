@@ -1,0 +1,67 @@
+{
+  "environment": "staging",
+  "origin": "https://staging.bunnywell.co.uk",
+  "fixtureBuilding": "e964c4bf-d08b-42b1-ab4d-a48a01ef0962",
+  "validationMode": "Scripted initial run, with final conflict and evidence checks resumed after the PT409 compatibility correction",
+  "initialRun": {
+    "commit": "3b59bf8518331133c9334735f9492af1b934bf62",
+    "runId": "e8d56b03-ba89-4c7c-b2d4-924b521cc3de",
+    "completedBeforeTimeout": [
+      "Verified staging target and authenticated dedicated synthetic users",
+      "Exact building access and import capabilities enforced",
+      "Synthetic dry run/apply/repeat/reversal preserves task identities and rejects business mode",
+      "Persisted percentages, same-value no-op, request retry, exact Undo and stale conflicts validated",
+      "Atomic bulk creation and normalized duplicate skips preserve independent progress and BC",
+      "History-only backfill preserved later live progress; dependency conflict and backfill reversal returned correctly"
+    ],
+    "blockedStep": "Final live-change reversal conflict retried SQLSTATE40001 until hosting timeout; no mutation occurred"
+  },
+  "startedAt": "2026-12-09T11:56:25.340Z",
+  "checks": [
+    {
+      "name": "Later live edits prevent reversal with prompt HTTP409",
+      "passed": true,
+      "elapsedMs": 1467
+    },
+    {
+      "name": "Rejected reversal leaves all task identities, revisions and progress unchanged",
+      "passed": true
+    },
+    {
+      "name": "Developer and contractor see the same persisted state; sales access and contractor import remain denied",
+      "passed": true
+    },
+    {
+      "name": "Binary history has no fabricated percentage; private task audit is excluded; reviewed and independent task values persist",
+      "passed": true
+    }
+  ],
+  "receipts": [
+    {
+      "packetId": "roundtrip-e8d56b03-ba89-4c7c-b2d4-924b521cc3de",
+      "batchId": "aa4667b7-2069-410b-9597-11e6489bf610",
+      "planId": "bc971bd9-ccf9-4fde-b994-4d56d8e28008",
+      "reversed": true
+    },
+    {
+      "packetId": "live-e8d56b03-ba89-4c7c-b2d4-924b521cc3de",
+      "batchId": "a698de99-3d9b-4f80-a43b-e8f3983c0cc3",
+      "planId": "ca8fc5b9-9098-4ba4-a5e0-0631550ec90b",
+      "reversed": false
+    },
+    {
+      "packetId": "history-e8d56b03-ba89-4c7c-b2d4-924b521cc3de",
+      "batchId": "07d1b873-49ee-4cec-b6fa-b12cf7c78afe",
+      "planId": "6ed1e57b-8d24-4fe5-9558-8b5d6c3bb830",
+      "reversed": true
+    }
+  ],
+  "passed": true,
+  "final": {
+    "tasks": 10,
+    "applicable": 5,
+    "historyPoints": 12,
+    "remainingSyntheticScope": true
+  },
+  "finishedAt": "2026-12-09T11:57:05.159Z"
+}

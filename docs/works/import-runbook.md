@@ -153,7 +153,7 @@ npm run test:works:import
 npm run works:import -- validate --packet tests/fixtures/works-import/packet --fixture
 ```
 
-The PGlite tests install the actual additive SQL migrations and exercise authenticated denials, exact reviewed transactions, repeat/no-op, stale plans, live progress protection, binary history, rewording, versioned evidence, reversal/dependencies, source retention, adapter handling and isolation. They create no remote business data. Remote staging smoke tests use only a separately registered synthetic building and remove only that fixture's records with an explicit fixture cleanup; they never seed Forum House.
+The PGlite tests install the actual additive SQL migrations and exercise authenticated denials, exact reviewed transactions, repeat/no-op, stale plans, live progress protection, binary history, rewording, versioned evidence, reversal/dependencies, source retention, adapter handling and isolation. They create no remote business data. Remote staging smoke tests use only a separately registered synthetic building. Retire their temporary accounts after validation; any cleanup must be explicitly limited to that fixture. A labelled demonstration and its immutable evidence may be retained for review, as recorded in `STAGING-VALIDATION.md`. Never seed Forum House or introduce a general audit-delete capability for test cleanup.
 
 ## Later production cutover
 

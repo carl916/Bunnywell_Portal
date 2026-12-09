@@ -1,0 +1,79 @@
+{
+  "origin": "https://staging.bunnywell.co.uk",
+  "authenticatedRole": "contractor",
+  "fixtureOnly": true,
+  "mocksUsed": false,
+  "taskWritesAttempted": 0,
+  "allowedTelemetryRequests": 6,
+  "captures": [
+    {
+      "filename": "deployed-desktop-daily.png",
+      "view": "update",
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "visibleProgressControls": 15,
+      "minimumControlHeight": 46,
+      "taskCount": 10,
+      "locationCount": 4
+    },
+    {
+      "filename": "deployed-desktop-reporting.png",
+      "view": "reporting",
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "visibleProgressControls": 0,
+      "minimumControlHeight": null,
+      "taskCount": 10,
+      "locationCount": 4
+    },
+    {
+      "filename": "deployed-phone-daily.png",
+      "view": "update",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "visibleProgressControls": 15,
+      "minimumControlHeight": 47,
+      "taskCount": 10,
+      "locationCount": 4
+    },
+    {
+      "filename": "deployed-phone-reporting.png",
+      "view": "reporting",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "visibleProgressControls": 0,
+      "minimumControlHeight": null,
+      "taskCount": 10,
+      "locationCount": 4
+    }
+  ],
+  "pageErrors": [],
+  "httpErrors": [
+    {
+      "status": 403,
+      "url": "https://staging.bunnywell.co.uk/api/performance/vitals"
+    },
+    {
+      "status": 403,
+      "url": "https://staging.bunnywell.co.uk/api/performance/vitals"
+    },
+    {
+      "status": 403,
+      "url": "https://staging.bunnywell.co.uk/api/performance/vitals"
+    },
+    {
+      "status": 403,
+      "url": "https://staging.bunnywell.co.uk/api/performance/vitals"
+    },
+    {
+      "status": 403,
+      "url": "https://staging.bunnywell.co.uk/api/performance/vitals"
+    },
+    {
+      "status": 403,
+      "url": "https://staging.bunnywell.co.uk/api/performance/vitals"
+    }
+  ],
+  "blockedMutations": [],
+  "ok": true
+}
