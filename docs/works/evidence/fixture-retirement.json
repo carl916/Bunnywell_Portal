@@ -1,0 +1,24 @@
+{
+  "fixtureBuilding": "e964c4bf-d08b-42b1-ab4d-a48a01ef0962",
+  "retainedForReview": true,
+  "temporaryLoginChecks": [
+    {
+      "role": "developer",
+      "status": 400,
+      "loginDenied": true
+    },
+    {
+      "role": "contractor",
+      "status": 400,
+      "loginDenied": true
+    },
+    {
+      "role": "salesAgent",
+      "status": 400,
+      "loginDenied": true
+    }
+  ],
+  "emptyIsolationBuildingRemoved": false,
+  "retirement": "Dedicated fixture profiles inactive, Auth logins banned, and fixture project-organisation links inactive. Immutable synthetic evidence and separate empty isolation boundary retained.",
+  "verifiedAt": "2026-12-09T12:17:28.069Z"
+}

@@ -1,0 +1,45 @@
+{
+  "baseCommit": "7dc8369026c524211bedbaddae4e25941e6abf78",
+  "codeCommit": "92ea3dfd86e1d71018b98aca5a7d69fe0e6570f5",
+  "baseline": {
+    "tests": 717,
+    "passed": 708,
+    "failed": 9
+  },
+  "final": {
+    "tests": 754,
+    "passed": 745,
+    "failed": 9
+  },
+  "worksChecks": {
+    "passed": 37,
+    "failed": 0
+  },
+  "browserChecks": {
+    "passed": 11,
+    "failed": 0
+  },
+  "newRegressionFailures": [],
+  "unchangedBaselineFailures": [
+    "Agent Fees applies the shared global building scope",
+    "colleague replacement moves responsibility without undoing the sibling approval",
+    "dependency order wins over event age and date/deposit tasks do not drive responsibility",
+    "missing and unresolved configured organisations stay unallocated even with sale/relationship allocations",
+    "one approved document and one current query produce the precise replacement destination",
+    "operational pages inherit global context instead of owning building filters",
+    "register reads complete scoped compact sources and returns private nonfinancial data",
+    "related current document reviews group into a single compact action",
+    "unallocated responsibility is not assigned to Other teams; neutral inventory stays in All teams"
+  ],
+  "responsiveWidths": [
+    320,
+    390,
+    834,
+    1440
+  ],
+  "hostedBuild": "npm run build (Next16.2.7 Turbopack) passed",
+  "typecheck": "passed in hosted and local release builds",
+  "scopedEslint": "passed",
+  "localBuild": "npm run build -- --webpack with local Geist fixture passed",
+  "guidePdf": "regenerated using npm run docs:pdf"
+}
