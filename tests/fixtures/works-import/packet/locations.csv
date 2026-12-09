@@ -1,0 +1,3 @@
+location_key,location_type,source_label,floor_key
+flat:EX01,flat,EX01,1
+communal:G,communal_floor,Ground,G

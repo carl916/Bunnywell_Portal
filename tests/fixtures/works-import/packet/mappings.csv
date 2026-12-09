@@ -1,0 +1,6 @@
+mapping_key,source_key,source_task_key,location_key,target_type,target_key,relationship,review_status,decision_ref
+map04,src04,shower,flat:EX01,task,task:EX01:shower,equivalent,approved,SYNTHETIC-REVIEW-1
+map07,src07,shower,flat:EX01,task,task:EX01:shower,equivalent,approved,SYNTHETIC-REVIEW-1
+map09hw,src09,hot-water,flat:EX01,task,task:EX01:hot-water,renamed,approved,SYNTHETIC-REVIEW-2
+map09light,src09,light,flat:EX01,task,task:EX01:light,equivalent,approved,SYNTHETIC-REVIEW-2
+map09alarm,src09,alarm,communal:G,task,task:communal:G:alarm,equivalent,approved,SYNTHETIC-REVIEW-2

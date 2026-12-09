@@ -1,0 +1,6 @@
+observation_key,source_key,location_key,source_task_key,raw_description,raw_status,raw_bc,normalized_state,progress_percent,evidence_basis,source_locator
+obs-shower-open,src04,flat:EX01,shower,Shower installation,O,Review,unfinished,,reported_unfinished,paragraph 1
+obs-shower-omitted,src07,flat:EX01,shower,Shower installation,,Review,complete,100,inferred_omission,reviewed covered section; task omitted
+obs-cylinder,src09,flat:EX01,hot-water,Install and commission hot water cylinder,75%,BC,unfinished,75,reported_progress,paragraph 1
+obs-light,src09,flat:EX01,light,Fit utility cupboard light,O,Finish,unfinished,,reported_unfinished,paragraph 1
+obs-alarm,src09,communal:G,alarm,Fire alarm system,,BC,unconfirmed,,no_status,paragraph 1

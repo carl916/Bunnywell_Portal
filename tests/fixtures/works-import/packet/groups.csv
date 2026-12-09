@@ -1,0 +1,5 @@
+group_key,title,comparison_basis,comparison_version
+group:hot-water,Hot water installation,Complete installation including connection and commissioning,1
+group:shower,Shower installation,"Complete shower installation, equivalent scope across both example reports",1
+group:light,Utility light,Fit utility cupboard light,1
+group:alarm,Fire alarm,Ground floor alarm scope awaiting confirmation,1

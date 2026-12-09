@@ -1,0 +1,5 @@
+task_key,location_key,group_key,title,applicability,progress_percent,progress_knowledge,bc_classification,baseline_observation_key,completion_kind,completed_at,completed_after_date,completed_by_date,completed_by_actor_key
+task:EX01:hot-water,flat:EX01,group:hot-water,Install and commission hot water cylinder,applicable,75,recorded,required,obs-cylinder,none,,,,
+task:EX01:shower,flat:EX01,group:shower,Install shower,applicable,100,recorded,review,obs-shower-omitted,inferred_window,,2026-12-04,2026-12-07,
+task:EX01:light,flat:EX01,group:light,Fit utility cupboard light,applicable,,unfinished_unknown,not_required,obs-light,none,,,,
+task:communal:G:alarm,communal:G,group:alarm,Fire alarm system,unconfirmed,,unconfirmed,required,obs-alarm,none,,,,

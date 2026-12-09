@@ -1,0 +1,35 @@
+{
+  "schema_version": "forum-works-import/v2",
+  "source_namespace": "REPLACE_WITH_APPROVED_NAMESPACE",
+  "building_external_key": "REPLACE_WITH_PORTABLE_BUILDING_KEY",
+  "packet_id": "REPLACE_WITH_UNIQUE_PACKET_ID",
+  "timezone": "Europe/London",
+  "mode": "initialize_current",
+  "baseline_as_of": "YYYY-MM-DD",
+  "sample_only": false,
+  "catalogue_approved": false,
+  "approval_ref": "",
+  "files": {
+    "locations.csv": {
+      "sha256": "REPLACE_AFTER_PREPARATION"
+    },
+    "groups.csv": {
+      "sha256": "REPLACE_AFTER_PREPARATION"
+    },
+    "sources.csv": {
+      "sha256": "REPLACE_AFTER_PREPARATION"
+    },
+    "observations.csv": {
+      "sha256": "REPLACE_AFTER_PREPARATION"
+    },
+    "coverage.csv": {
+      "sha256": "REPLACE_AFTER_PREPARATION"
+    },
+    "mappings.csv": {
+      "sha256": "REPLACE_AFTER_PREPARATION"
+    },
+    "tasks.csv": {
+      "sha256": "REPLACE_AFTER_PREPARATION"
+    }
+  }
+}

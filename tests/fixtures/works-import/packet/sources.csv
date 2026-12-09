@@ -1,0 +1,4 @@
+source_key,file_path,sha256,observed_on,source_type,evidence_note
+src04,sources/example-report-04.txt,2d416800c546e450d4ca23cf9f282eee587bd7db57900986cc22624ee26008e7,2026-12-04,synthetic_fixture,Artificial evidence; never project data
+src07,sources/example-report-07.txt,a2b3fae96e2694b07089ae62d1ccf0674aeedfd44b2d3a0e62a1c2a3b1c9e78b,2026-12-07,synthetic_fixture,Artificial evidence; never project data
+src09,sources/example-review-09.txt,d61c97b88b809919d35013af0e1203b58f7c790d8e43a5b65847cf345daed3d5,2026-12-09,synthetic_fixture,Artificial evidence; never project data
