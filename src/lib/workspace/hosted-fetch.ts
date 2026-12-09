@@ -5,7 +5,7 @@ export function allowedHostedRead(target:string,method="GET") {
  const u=new URL(target);if(u.origin!==origin)return false;
  if(u.pathname==="/auth/v1/user")return method==="GET";
  const rpc=u.pathname.match(/^\/rest\/v1\/rpc\/([^/]+)$/);
- if(rpc)return ["sale_comment_page","sale_activity_page","workspace_access_context","workspace_building_facts","portal_audit_page"].includes(rpc[1])&&["GET","POST"].includes(method);
+ if(rpc)return ["sale_comment_page","sale_activity_page","workspace_access_context","workspace_building_facts","portal_audit_page","workspace_works_snapshot"].includes(rpc[1])&&["GET","POST"].includes(method);
  const table=u.pathname.match(/^\/rest\/v1\/([^/]+)$/);
  if(table)return method==="GET"&&tables.has(table[1]);
  // Signing verified private evidence is a read operation. Exact record scope and Storage RLS still apply.

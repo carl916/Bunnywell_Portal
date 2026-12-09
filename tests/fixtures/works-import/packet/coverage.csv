@@ -1,0 +1,6 @@
+coverage_key,source_key,location_key,group_key,coverage_status,omission_implies_complete,review_status,decision_ref
+cov04,src04,flat:EX01,group:shower,complete_comparable,false,approved,SYNTHETIC-REVIEW-1
+cov07,src07,flat:EX01,group:shower,complete_comparable,true,approved,SYNTHETIC-REVIEW-1
+cov09hw,src09,flat:EX01,group:hot-water,partial,false,approved,SYNTHETIC-REVIEW-2
+cov09light,src09,flat:EX01,group:light,partial,false,approved,SYNTHETIC-REVIEW-2
+cov09alarm,src09,communal:G,group:alarm,unknown,false,pending,

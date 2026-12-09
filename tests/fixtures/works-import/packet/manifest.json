@@ -1,0 +1,35 @@
+{
+  "schema_version": "forum-works-import/v2",
+  "source_namespace": "SYNTHETIC-EXAMPLE",
+  "building_external_key": "demo:building",
+  "packet_id": "demo-percentage-v2-001",
+  "timezone": "Europe/London",
+  "mode": "initialize_current",
+  "baseline_as_of": "2026-12-09",
+  "sample_only": true,
+  "catalogue_approved": false,
+  "approval_ref": "SYNTHETIC-NOT-APPROVED",
+  "files": {
+    "locations.csv": {
+      "sha256": "55bc44986abe1adc7e8c41b454bd1922874e0fee09c58b3dcf8c2b7671f4f927"
+    },
+    "groups.csv": {
+      "sha256": "87dd75e061a5754633c811cb8accd121935cc4b9cc0826aa30790800834add9c"
+    },
+    "sources.csv": {
+      "sha256": "25892d8052228e86602ff223dc6dabeff920cd4b83f5ee4e5e33efe61b2fa0dd"
+    },
+    "observations.csv": {
+      "sha256": "e7cd50952b2697a7417de2ae69fe230dfc604a6b8e99b10566e4d9016aa79690"
+    },
+    "coverage.csv": {
+      "sha256": "386b0c77a107f0e220e79def5f72e8b0db83b970185aed969ebaedd66e134647"
+    },
+    "mappings.csv": {
+      "sha256": "8a9be21ef94ea7b5150558d8184772aacefee3d35581a69ddfdaeb5f79c1dff4"
+    },
+    "tasks.csv": {
+      "sha256": "e249031695b3a9efaa9c2fbcb3e14388adce6108a6aff64a45c10949deb9ff1d"
+    }
+  }
+}
