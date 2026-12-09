@@ -1,7 +1,7 @@
 import { readFileSync, globSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-export async function worksDatabase({ imports = false } = {}) {
+export async function worksDatabase({ imports = false, importConflictResponse = true } = {}) {
   const db = new PGlite();
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
@@ -22,7 +22,10 @@ export async function worksDatabase({ imports = false } = {}) {
     $$;
   `);
   await db.exec(readFileSync(globSync('supabase/migrations/*_works_percentage_core.sql')[0], 'utf8'));
-  if (imports) await db.exec(readFileSync(globSync('supabase/migrations/*_works_import_pipeline.sql')[0], 'utf8'));
+  if (imports) {
+    await db.exec(readFileSync(globSync('supabase/migrations/*_works_import_pipeline.sql')[0], 'utf8'));
+    if (importConflictResponse) for (const migration of globSync('supabase/migrations/*_works_import_conflict_response.sql').sort()) await db.exec(readFileSync(migration, 'utf8'));
+  }
   const ids = Object.fromEntries(['building','otherBuilding','unit','secondUnit','otherUnit','ground','first','otherFloor','developer','contractor','representative','salesAgent','conveyancer','resident','legacyUser','supportingTrade','inactive','org','repOrg','tradeOrg'].map(key => [key, crypto.randomUUID()]));
   await db.query('insert into buildings values($1,$2),($3,$4)',[ids.building,'Synthetic Works',ids.otherBuilding,'Separate Synthetic Works']);
   await db.query("insert into building_floors values($1,$2,'Ground',0),($3,$2,'First',1),($4,$5,'Ground',0)",[ids.ground,ids.building,ids.first,ids.otherFloor,ids.otherBuilding]);
