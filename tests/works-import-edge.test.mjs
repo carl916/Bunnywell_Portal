@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, globSync } from 'node:fs';
 import { worksDatabase } from './helpers/works-database.mjs';
 import { readPacketDirectory } from '../scripts/lib/works-import-files.mjs';
 import { validatePacket,parseCSV,csvText,sha256,stableJSON } from '../src/lib/works/import-contract.mjs';
@@ -47,6 +48,48 @@ test('import dry run binds existing registry and exact mapping, rejects changed 
  await assert.rejects(f.apply(plan),/stale/);assert.equal((await f.rows('select count(*)::int n from works_tasks'))[0].n,0);
  const fresh=await f.prepare(input);assert.notEqual(fresh.expected_target_revision,first.expected_target_revision);assert.notEqual(fresh.plan_digest,first.plan_digest);
  assert.equal(sha256(stableJSON(mapping)),first.mapping_digest);
+});
+
+test('business-conflict migration changes exactly four error codes and preserves function identity, privileges and configuration',async t=>{
+ const f=await worksDatabase({imports:true,importConflictResponse:false});t.after(()=>f.db.close());
+ const metadata=()=>f.rows(`select oid::text,proname,proacl::text,proconfig,proowner::text,prosecdef,pg_get_functiondef(oid) as definition from pg_proc where pronamespace='public'::regnamespace and proname in ('works_import_plan','works_import_apply','works_import_reverse') order by proname`);
+ const before=await metadata();assert.equal(before.length,3);
+ const migration=readFileSync(globSync('supabase/migrations/*_works_import_conflict_response.sql')[0],'utf8');
+ await f.db.exec(migration);
+ const after=await metadata();let count=0;
+ for(let i=0;i<before.length;i++){
+  const {definition:oldDefinition,...oldMetadata}=before[i],{definition:newDefinition,...newMetadata}=after[i];
+  assert.deepEqual(newMetadata,oldMetadata);
+  count+=(oldDefinition.match(/using errcode='40001'/g)||[]).length;
+  assert.equal(newDefinition,oldDefinition.replaceAll("using errcode='40001'","using errcode='PT409'"));
+  assert.equal(newDefinition.includes("errcode='40001'"),false);
+ }
+ assert.equal(count,4);await f.db.exec(migration);assert.deepEqual(await metadata(),after,'safe migration replay preserves exact definitions');
+});
+
+test('actual stale dry-run, stale apply and later-live-change reversal use PT409 instead of retryable serialization errors',async t=>{
+ const f=await fixture(t),input=await packet(),prepared=await f.prepare(input);
+ await f.rows('update units set unit_number=$1 where id=$2',['Updated review label',f.ids.unit]);
+ const conflict=pattern=>error=>{assert.equal(error.code,'PT409');assert.match(error.message,pattern);return true;};
+ await assert.rejects(f.rpc('works_import_plan',{p_payload:prepared}),conflict(/Target changed during dry run/));
+ const stale=await f.plan(input);await f.add('Separate new live task');
+ await assert.rejects(f.apply(stale),conflict(/Dry run is stale/));
+ const receipt=await f.apply(await f.plan(input));
+ const task=(await f.rows("select * from works_tasks where task_key like '%hot-water'"))[0];
+ await f.command('progress',{taskId:task.id,expectedRevision:task.revision,progressPercent:50});
+ await assert.rejects(f.rpc('works_import_reverse',{p_batch:receipt.batch_id,p_decision_ref:'STALE-REVERSAL-TEST'}),conflict(/Later live progress/));
+ assert.equal((await f.rows('select progress_percent from works_tasks where id=$1',[task.id]))[0].progress_percent,50);
+ assert.equal((await f.rows('select count(*)::int n from works_import_reversals'))[0].n,0);
+
+ // Exercise the additional per-task revision defence after the whole-building
+ // check: a stale expected task revision in a trusted prepared plan still fails.
+ const revised=structuredClone(input),manifest=JSON.parse(Buffer.from(revised.files['manifest.json'],'base64'));
+ manifest.packet_id='revision-defence-packet';manifest.mode='reconcile_current';revised.files['manifest.json']=Buffer.from(JSON.stringify(manifest)).toString('base64');
+ const changed=await f.prepare(revised,{correctionRef:'REVIEWED-CORRECTION'});assert.equal(changed.valid,true,changed.errors.join('; '));
+ const proposal=changed.changes.find(change=>change.next.task_key.endsWith(':hot-water'));assert.equal(proposal.action,'change');proposal.expected_revision=0;
+ const stage=await f.rpc('works_import_plan',{p_payload:changed});
+ await assert.rejects(f.apply(stage),conflict(/Task changed since dry run/));
+ assert.equal((await f.rows('select count(*)::int n from works_import_batches'))[0].n,1,'failed revision defence rolls back its batch');
 });
 
 test('current baseline rejects an approved equivalent mapping that also declares split scope',async()=>{

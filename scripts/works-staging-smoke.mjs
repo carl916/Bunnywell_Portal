@@ -15,9 +15,13 @@ import { readPacketDirectory } from './lib/works-import-files.mjs';
 const STAGING_ORIGIN='https://staging.bunnywell.co.uk';
 const STAGING_PROJECT='vxkpvdtrldwwqiddoyof';
 function requireValue(condition,message){if(!condition)throw Error(message);}
+async function responseJSON(response,path){
+ const text=await response.text();
+ try{return JSON.parse(text);}catch{throw Error(`${path} returned HTTP ${response.status} with a non-JSON response (${response.headers.get('content-type')||'unknown content type'}).`);}
+}
 function changedManifest(packet,change){const result=structuredClone(packet);const m=JSON.parse(Buffer.from(result.files['manifest.json'],'base64'));change(m);result.files['manifest.json']=Buffer.from(JSON.stringify(m,null,2)+'\n').toString('base64');return result;}
 
-export async function runWorksStagingSmoke(configuration){
+export async function runWorksStagingSmoke(configuration,{onCheckpoint=async()=>{}}={}){
  requireValue(configuration.authorizedFixture===true,'Explicit isolated staging-fixture authorization is required.');
  const origin=new URL(configuration.baseUrl).origin;
  requireValue(origin===STAGING_ORIGIN&&configuration.baseUrl.replace(/\/$/,'')===origin,'This smoke command accepts only the existing staging alias.');
@@ -25,21 +29,24 @@ export async function runWorksStagingSmoke(configuration){
  for(const name of ['buildingId','unitId','secondUnitId','floorId'])requireValue(/^[a-f\d-]{36}$/.test(fixture[name]||''),'Missing synthetic fixture '+name);
  const report={environment:'staging',origin,project:STAGING_PROJECT,fixtureBuilding:fixture.buildingId,startedAt:new Date().toISOString(),checks:[],receipts:[]};
  const sessions={};
- const note=(name,details={})=>{report.checks.push({name,passed:true,...details});};
- async function publicGet(path){const response=await fetch(origin+path,{cache:'no-store',redirect:'error'});const data=await response.json();requireValue(response.ok,data.error||'Staging configuration unavailable');return data;}
+ const checkpoint=()=>onCheckpoint(structuredClone(report));
+ const note=async(name,details={})=>{report.checks.push({name,passed:true,...details});await checkpoint();};
+ await checkpoint();
+ try{
+ async function publicGet(path){const response=await fetch(origin+path,{cache:'no-store',redirect:'error'});const data=await responseJSON(response,path);requireValue(response.ok,data.error||'Staging configuration unavailable');return data;}
  const config=await publicGet('/workspace/read?kind=config');
  requireValue(config.projectId===STAGING_PROJECT&&config.apiOrigin==='https://'+STAGING_PROJECT+'.supabase.co','Verified staging environment mismatch.');
  requireValue(typeof config.anonKey==='string'&&config.anonKey,'Staging public authentication configuration unavailable.');
  for(const role of ['developer','contractor','salesAgent']){
   requireValue(users[role]?.email&&users[role]?.password,'Dedicated synthetic '+role+' credentials are required.');
   const response=await fetch(config.apiOrigin+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:config.anonKey,'content-type':'application/json'},body:JSON.stringify(users[role]),redirect:'error'});
-  const result=await response.json();requireValue(response.ok&&result.access_token,'Dedicated synthetic '+role+' sign-in failed.');
+  const result=await responseJSON(response,'/auth/v1/token?grant_type=password');requireValue(response.ok&&result.access_token,'Dedicated synthetic '+role+' sign-in failed.');
   sessions[role]={token:result.access_token};
  }
- note('Verified staging target and authenticated dedicated synthetic users');
+ await note('Verified staging target and authenticated dedicated synthetic users');
  async function api(role,path,{body,expected=200}={}){
   const response=await fetch(origin+path,{method:body===undefined?'GET':'POST',headers:{authorization:'Bearer '+sessions[role].token,...(body===undefined?{}:{origin,'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store',redirect:'error'});
-  const data=await response.json();
+  const data=await responseJSON(response,path);
   requireValue(response.status===expected,`${role} ${path} returned ${response.status}; expected ${expected}: ${data.error||data.message||'unexpected response'}`);
   return data;
  }
@@ -57,7 +64,7 @@ export async function runWorksStagingSmoke(configuration){
  await api('salesAgent','/workspace/works?building='+fixture.buildingId,{expected:403});
  await imp('context',{},403,'contractor');await imp('context',{},403,'salesAgent');
  if(fixture.otherBuildingId)await api('contractor','/workspace/works?building='+fixture.otherBuildingId,{expected:403});
- note('Exact building access and import capabilities enforced');
+ await note('Exact building access and import capabilities enforced');
  const run=randomUUID();const namespace='synthetic-smoke-'+run;
  const base=await readPacketDirectory('tests/fixtures/works-import/packet');
  const mapping=[{location_key:'flat:EX01',portal_location_id:'flat:'+fixture.unitId},{location_key:'communal:G',portal_location_id:'floor:'+fixture.floorId}].map(row=>({environment:'staging',organization_key:'synthetic-smoke',building_external_key:'demo:building',portal_building_id:fixture.buildingId,mapping_review_ref:'SYNTHETIC-SMOKE-'+run,...row}));
@@ -75,7 +82,7 @@ export async function runWorksStagingSmoke(configuration){
  await reverse(receipt);
  requireValue((await read('developer')).tasks.every(task=>task.applicability==='not_applicable'),'Reversal did not preserve imported identities as excluded scope.');
  await imp('apply',{planId:plan.plan_id,planDigest:plan.plan_digest,decisionRef:'REPLAY-REVERSED'},400);
- note('Synthetic dry run/apply/repeat/reversal preserves task identities and rejects business mode');
+ await note('Synthetic dry run/apply/repeat/reversal preserves task identities and rejects business mode');
  const active=changedManifest(base,m=>{m.source_namespace=namespace+'-live';m.packet_id='live-'+run;});
  const liveReceipt=await apply(await prepare(active));report.receipts.push({batchId:liveReceipt.batch_id,planId:liveReceipt.plan_id,purpose:'daily and backfill validation'});
  let snapshot=await read('developer');let task=snapshot.tasks.find(row=>row.source_namespace===namespace+'-live'&&row.task_key.endsWith(':hot-water'));
@@ -90,7 +97,7 @@ export async function runWorksStagingSmoke(configuration){
  await write('developer',{action:'undo',taskId:task.id,expectedRevision:task.revision,eventId:completed.eventId},409);
  requireValue((await read('developer')).tasks.find(row=>row.id===task.id).progress_percent===50,'Saved progress did not persist into the other session.');
  await write('salesAgent',{action:'progress',taskId:task.id,expectedRevision:task.revision,progressPercent:100,actorId:'forged-developer'},403);
- note('Persisted percentages, same-value no-op, request retry, exact Undo and stale conflicts validated');
+ await note('Persisted percentages, same-value no-op, request retry, exact Undo and stale conflicts validated');
  const title='Synthetic independent bulk task '+run,locationIds=['flat:'+fixture.unitId,'flat:'+fixture.secondUnitId];
  const created=await write('developer',{action:'add',title,requiredForBc:true,locationIds});requireValue(created.created===2&&created.skipped===0,'Bulk creation did not create two independent tasks.');
  const bulk=created.snapshot.tasks.filter(row=>row.title===title);requireValue(bulk.length===2&&bulk.every(row=>row.progress_percent===0),'New task instances must start at0.');
@@ -98,20 +105,21 @@ export async function runWorksStagingSmoke(configuration){
  const duplicate=await write('developer',{action:'add',title:'  '+title.toUpperCase()+'  ',requiredForBc:false,locationIds});requireValue(duplicate.created===0&&duplicate.skipped===2,'Duplicate bulk request did not skip matches.');
  const afterBulk=duplicate.snapshot.tasks.filter(row=>row.title===title);requireValue(afterBulk.every(row=>row.bc_classification==='required')&&afterBulk.find(row=>row.id===first.id).progress_percent===25&&afterBulk.find(row=>row.id!==first.id).progress_percent===0,'Duplicate add modified task progress or BC classification.');
  if(fixture.otherUnitId){const before=duplicate.snapshot.tasks.length;await write('developer',{action:'add',title:'Synthetic invalid cross-building '+run,requiredForBc:false,locationIds:[locationIds[0],'flat:'+fixture.otherUnitId]},403);requireValue((await read('developer')).tasks.length===before,'Cross-building rejection partially created tasks.');}
- note('Atomic bulk creation and normalized duplicate skips preserve independent progress and BC');
+ await note('Atomic bulk creation and normalized duplicate skips preserve independent progress and BC');
  const history=changedManifest(active,m=>{m.packet_id='history-'+run;m.mode='history_only';});
  const prior=(await read('developer')).tasks.find(row=>row.id===task.id);
  const backfill=await apply(await prepare(history));report.receipts.push({batchId:backfill.batch_id,planId:backfill.plan_id,purpose:'history-only backfill'});
  const after=(await read('developer')).tasks.find(row=>row.id===task.id);requireValue(after.progress_percent===prior.progress_percent&&after.revision===prior.revision,'Historical backfill overwrote later live progress.');
  await reverse(liveReceipt,400);await reverse(backfill);await reverse(liveReceipt,409);
- note('History-only backfill is silent and preserves live progress; dependent/live-change reversals conflict');
+ await note('History-only backfill is silent and preserves live progress; dependent/live-change reversals conflict');
  snapshot=await read('developer');
  requireValue(snapshot.history.some(point=>point.basis==='binary'&&point.progressPercent===null),'Binary evidence incorrectly manufactured a percentage trajectory.');
  requireValue(snapshot.tasks.every(row=>!('completion_evidence' in row)&&!('actor_id' in row)),'Detailed task audit leaked into daily snapshot.');
  report.final={tasks:snapshot.tasks.length,applicable:snapshot.tasks.filter(row=>row.applicability==='applicable').length,historyPoints:snapshot.history.length,remainingSyntheticScope:true};
- note('Historical binary guard and private task-evidence boundary checked');
+ await note('Historical binary guard and private task-evidence boundary checked');
  report.finishedAt=new Date().toISOString();report.passed=true;
- return report;
+ await checkpoint();return report;
+ }catch(error){report.failedAt=new Date().toISOString();report.passed=false;report.error=error.message;await checkpoint();throw error;}
 }
 
 async function main(){
@@ -119,7 +127,7 @@ async function main(){
  requireValue(args.includes('--execute-staging-fixture'),'Use --execute-staging-fixture only for a registered, dedicated staging fixture.');
  const filename=option('--config'),output=option('--output');requireValue(args.includes('--config')&&filename&&args.includes('--output')&&output,'Supply --config <ignored credential JSON> --output <safe report JSON>.');
  const configuration=JSON.parse(await readFile(filename,'utf8'));
- const report=await runWorksStagingSmoke(configuration);await writeFile(output,JSON.stringify(report,null,2)+'\n');
+ const report=await runWorksStagingSmoke(configuration,{onCheckpoint:report=>writeFile(output,JSON.stringify(report,null,2)+'\n',{mode:0o600})});
  process.stdout.write(JSON.stringify({passed:report.passed,checks:report.checks.length,output,fixtureBuilding:report.fixtureBuilding})+'\n');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(error=>{process.stderr.write('Works staging smoke failed: '+error.message+'\n');process.exitCode=1;});

@@ -23,7 +23,7 @@ export async function worksImportRequest(request: Request) {
   const rpc = async (name: string, args: Record<string, unknown>) => {
     await check(v);
     const result = await client.rpc(name, { p_actor: v.profile.id, p_building: buildingId, ...args });
-    if (result.error) throw new ReadError(result.error.message, result.error.code === '40001' ? 409 : 400);
+    if (result.error) throw new ReadError(result.error.message, ['PT409', '40001'].includes(result.error.code) ? 409 : 400);
     return result.data;
   };
   if (body.action === 'context') return rpc('works_import_context', { p_environment: environment });

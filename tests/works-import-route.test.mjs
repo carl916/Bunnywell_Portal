@@ -92,9 +92,11 @@ test('Works apply and reversal forward exact reviewed identities and surface dat
   assert.deepEqual(h.calls[0], { name: 'works_import_apply', args: { p_actor: actor, p_building: building, p_plan: planId, p_digest: 'b'.repeat(64), p_decision_ref: 'reviewed synthetic plan' } });
   const bad = harness(); r = await bad.route.POST(request({ action: 'apply', planId, planDigest: 'incorrect', decisionRef: 'review' }));
   assert.equal(r.status, 400); assert.equal(bad.calls.length, 0);
-  const stale = harness({ response: () => ({ data: null, error: { code: '40001', message: 'Dry run is stale; later live progress' } }) });
-  r = await stale.route.POST(request({ action: 'apply', planId, planDigest: 'b'.repeat(64), decisionRef: 'review' }));
-  assert.equal(r.status, 409); assert.equal((await r.json()).batch_id, undefined);
+  for (const code of ['PT409', '40001']) {
+    const stale = harness({ response: () => ({ data: null, error: { code, message: 'Dry run is stale; later live progress' } }) });
+    r = await stale.route.POST(request({ action: 'apply', planId, planDigest: 'b'.repeat(64), decisionRef: 'review' }));
+    assert.equal(r.status, 409); assert.equal((await r.json()).batch_id, undefined);
+  }
   const reverse = harness(); r = await reverse.route.POST(request({ action: 'reverse', batchId: planId, decisionRef: 'reviewed reversal' }));
   assert.equal(r.status, 200); assert.equal(reverse.calls[0].name, 'works_import_reverse'); assert.equal(reverse.calls[0].args.p_actor, actor);
 });
